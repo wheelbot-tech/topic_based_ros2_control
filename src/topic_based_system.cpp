@@ -298,24 +298,29 @@ hardware_interface::return_type TopicBasedSystem::write(const rclcpp::Time& /*ti
   }
 
   sensor_msgs::msg::JointState joint_state;
+  joint_state.header.stamp = node_->now();
+  joint_state.name.resize(info_.joints.size());
+  joint_state.position.resize(info_.joints.size(), std::numeric_limits<double>::quiet_NaN());
+  joint_state.velocity.resize(info_.joints.size(), std::numeric_limits<double>::quiet_NaN());
+  joint_state.effort.resize(info_.joints.size(), std::numeric_limits<double>::quiet_NaN());
+
   for (std::size_t i = 0; i < info_.joints.size(); ++i)
   {
-    joint_state.name.push_back(info_.joints[i].name);
-    joint_state.header.stamp = node_->now();
+    joint_state.name[i] = info_.joints[i].name;
     // only send commands to the interfaces that are defined for this joint
     for (const auto& interface : info_.joints[i].command_interfaces)
     {
       if (interface.name == hardware_interface::HW_IF_POSITION)
       {
-        joint_state.position.push_back(joint_commands_[POSITION_INTERFACE_INDEX][i]);
+        joint_state.position[i] = joint_commands_[POSITION_INTERFACE_INDEX][i];
       }
       else if (interface.name == hardware_interface::HW_IF_VELOCITY)
       {
-        joint_state.velocity.push_back(joint_commands_[VELOCITY_INTERFACE_INDEX][i]);
+        joint_state.velocity[i] = joint_commands_[VELOCITY_INTERFACE_INDEX][i];
       }
       else if (interface.name == hardware_interface::HW_IF_EFFORT)
       {
-        joint_state.effort.push_back(joint_commands_[EFFORT_INTERFACE_INDEX][i]);
+        joint_state.effort[i] = joint_commands_[EFFORT_INTERFACE_INDEX][i];
       }
       else
       {
